@@ -1,0 +1,35 @@
+{
+  "name": "Anki X",
+  "short_name": "Anki X",
+  "description": "Умные карточки с интервальным повторением",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050505",
+  "theme_color": "#131314",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Начать повторение",
+      "url": "./#study"
+    },
+    {
+      "name": "Новая карточка",
+      "url": "./#new-card"
+    }
+  ]
+}

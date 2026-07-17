@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#131314">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Anki X">
+  <title>Anki X</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════ -->
+<div id="screen-auth" class="auth-wrap">
+  <div class="auth-logo">Anki X</div>
+  <p class="auth-tagline">Умное интервальное повторение.<br>Один аккаунт с NeuroCatch.</p>
+  <div class="auth-card">
+    <!-- Шаг 1: настройка Supabase -->
+    <div id="auth-step-config" class="auth-step">
+      <h2 style="font-size:18px;font-weight:800;margin-bottom:4px">Подключение</h2>
+      <p class="text-muted text-sm" style="margin-bottom:16px">Используй тот же Supabase что и NeuroCatch</p>
+      <div class="field-group">
+        <div class="input-label">Supabase URL</div>
+        <input class="input" id="a-url" type="url" placeholder="https://xxxx.supabase.co" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="field-group">
+        <div class="input-label">Anon Key</div>
+        <input class="input" id="a-key" type="text" placeholder="eyJhbGc..." spellcheck="false">
+      </div>
+      <div class="field-group">
+        <div class="input-label">Email</div>
+        <input class="input" id="a-email" type="email" placeholder="you@example.com" autocapitalize="off">
+      </div>
+      <button class="btn btn-primary btn-full" id="auth-login-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" stroke="none"/><path d="M12 8v8m-4-4h8" stroke-linecap="round"/></svg>
+        Войти по Magic Link
+      </button>
+      <p class="text-sm text-muted" style="margin-top:12px;text-align:center">Ссылка придёт на почту. Один клик — и готово.</p>
+    </div>
+    <!-- Шаг 2: ожидание перехода по ссылке -->
+    <div id="auth-step-wait" class="auth-step" hidden>
+      <div class="flex-center" style="margin-bottom:20px">
+        <div class="spinner"></div>
+      </div>
+      <h2 style="font-size:18px;font-weight:800;text-align:center;margin-bottom:8px">Проверь почту</h2>
+      <p class="text-muted text-sm" style="text-align:center">Нажми на ссылку в письме — откроется авторизация автоматически.</p>
+      <button class="btn btn-ghost btn-full" id="auth-back-btn" style="margin-top:16px">← Назад</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════ -->
+<div id="app" style="display:none">
+
+  <!-- ── DASHBOARD ── -->
+  <div id="screen-home" class="screen active">
+    <div class="topbar">
+      <div class="topbar-logo">Anki<span>&nbsp;X</span></div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-theme-toggle" title="Тема">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-notif">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Критический баннер (если есть просроченные) -->
+    <div id="critical-banner" class="critical-banner" hidden>
+      <div class="critical-banner-title">Критическое повторение</div>
+      <div id="critical-banner-sub" class="critical-banner-sub"></div>
+      <div class="progress-wrap" style="margin-bottom:16px"><div class="progress-bar" id="critical-progress" style="width:0%"></div></div>
+      <button class="btn btn-danger btn-full" id="btn-critical-session">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Начать критическую сессию
+      </button>
+    </div>
+
+    <div style="padding:16px var(--pad) 0">
+      <div class="section-head" style="margin-bottom:16px">
+        <div class="section-title">Активные колоды</div>
+        <button class="section-link" id="btn-see-all">Все →</button>
+      </div>
+    </div>
+
+    <div id="home-deck-list" class="deck-grid" style="padding:0 var(--pad);gap:12px;display:flex;flex-direction:column">
+      <div class="empty"><div class="spinner" style="margin:0 auto"></div></div>
+    </div>
+
+    <!-- Weekly velocity -->
+    <div style="padding:24px var(--pad) 0">
+      <div class="section-head" style="margin-bottom:12px">
+        <div style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--on-surface-2)">WEEKLY VELOCITY</div>
+        <div id="velocity-delta" class="text-review fw-700" style="font-size:14px"></div>
+      </div>
+      <div id="velocity-bars" style="display:flex;gap:6px;align-items:flex-end;height:60px"></div>
+    </div>
+  </div>
+
+  <!-- ── BROWSER ── -->
+  <div id="screen-browser" class="screen">
+    <div class="topbar">
+      <div class="topbar-logo" style="font-size:24px;font-weight:800">Browser</div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-browser-filter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+      <input id="browser-search" type="text" placeholder="Поиск по карточкам и транскриптам…">
+    </div>
+    <div class="chip-row" id="browser-maturity-row">
+      <button class="chip on" data-m="">Все</button>
+      <button class="chip" data-m="learning">Изучение</button>
+      <button class="chip" data-m="mature">Закреплено</button>
+    </div>
+    <div class="chip-row" id="browser-due-row">
+      <button class="chip on" data-d="">Любой срок</button>
+      <button class="chip" data-d="overdue">Просрочено</button>
+      <button class="chip" data-d="today">Сегодня</button>
+      <button class="chip" data-d="tomorrow">Завтра</button>
+      <button class="chip" data-d="week">Неделя</button>
+    </div>
+    <div id="browser-tag-row"></div>
+    <div id="browser-list" class="scroll-area" style="padding:0 var(--pad) 8px">
+      <div class="card-list" id="browser-card-list"></div>
+    </div>
+  </div>
+
+  <!-- ── AI LAB ── -->
+  <div id="screen-ai" class="screen">
+    <div class="topbar">
+      <div>
+        <div class="topbar-logo">Anki<span>&nbsp;X</span></div>
+        <div class="text-sm text-muted">AI Generation Lab</div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div style="padding:16px var(--pad) 0">
+        <div class="input-label" style="margin-bottom:12px">DATA SOURCE</div>
+        <div class="source-grid" id="source-grid">
+          <button class="source-btn on" data-src="text">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+            Текст
+          </button>
+          <button class="source-btn" data-src="pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            PDF
+          </button>
+          <button class="source-btn" data-src="youtube">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            YouTube
+          </button>
+          <button class="source-btn" data-src="topic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01" stroke-linecap="round"/></svg>
+            Тема
+          </button>
+        </div>
+        <div class="field-group">
+          <div class="input-label">TARGET OBJECTIVE</div>
+          <textarea class="input" id="ai-prompt" rows="3" placeholder="Опиши тему или вставь текст/ссылку…"></textarea>
+          <input id="ai-pdf-input" type="file" accept=".pdf" hidden>
+        </div>
+        <div class="field-group">
+          <div class="input-label">Колода для сохранения</div>
+          <select class="input" id="ai-deck-select"></select>
+        </div>
+        <button class="btn btn-primary btn-full" id="btn-generate" style="margin-bottom:24px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Generate Cards
+        </button>
+      </div>
+
+      <!-- Preview Matrix -->
+      <div id="ai-preview-section" hidden>
+        <div class="section-head">
+          <div class="section-title">Preview Matrix</div>
+          <div id="ai-preview-status" class="text-sm text-muted"></div>
+        </div>
+        <div id="ai-preview-card" class="preview-card">
+          <div id="ai-preview-front" class="preview-card-front"></div>
+          <div class="preview-dot-nav" id="ai-preview-dots"></div>
+          <div class="preview-actions">
+            <button class="btn btn-ghost btn-full" id="btn-ai-discard">✕ Discard</button>
+            <button class="btn btn-success btn-full" id="btn-ai-approve">✓ Approve</button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" id="btn-ai-approve-all" style="margin:0 var(--pad) 24px">
+          Одобрить все и сохранить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ANALYTICS ── -->
+  <div id="screen-analytics" class="screen">
+    <div class="topbar">
+      <div>
+        <div class="topbar-logo">Anki<span>&nbsp;X</span></div>
+        <div class="text-sm text-muted">Cognitive Performance Metrics</div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div class="stats-grid" style="margin-top:16px">
+        <div class="stat-card new"><div class="stat-val" id="an-total">—</div><div class="stat-label">Total Cards</div></div>
+        <div class="stat-card review"><div class="stat-val" id="an-retention">—%</div><div class="stat-label">Retention</div></div>
+        <div class="stat-card streak"><div class="stat-val" id="an-streak">— 🔥</div><div class="stat-label">Current Streak</div></div>
+        <div class="stat-card"><div class="stat-val" id="an-reviews">—</div><div class="stat-label">Reviews (90d)</div></div>
+      </div>
+
+      <div style="padding:0 var(--pad)">
+        <div class="section-head"><div class="section-title">Memory Consolidation</div></div>
+        <div class="settings-card memory-bars" id="an-maturity"></div>
+      </div>
+
+      <div style="padding:16px var(--pad) 0">
+        <div class="section-head"><div class="section-title">Activity Heatmap</div><div class="text-sm text-muted">Last 12 weeks</div></div>
+        <div class="settings-card">
+          <div class="heatmap" id="an-heatmap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS ── -->
+  <div id="screen-settings" class="screen">
+    <div class="topbar">
+      <div>
+        <div class="topbar-logo">Anki<span>&nbsp;X</span></div>
+        <div class="text-sm text-muted">Profile & Preferences</div>
+      </div>
+      <div class="topbar-actions">
+        <div id="settings-sync-dot" style="width:10px;height:10px;border-radius:50%;background:var(--c-review);box-shadow:0 0 8px var(--c-review-glow)"></div>
+      </div>
+    </div>
+    <div class="scroll-area" style="padding:0 var(--pad)">
+      <!-- Профиль -->
+      <div class="settings-card" style="margin:16px 0">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--c-new-dim);border:2px solid var(--c-new);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--c-new)" id="settings-avatar">?</div>
+          <div>
+            <div style="font-size:18px;font-weight:800" id="settings-email">—</div>
+            <div class="text-sm text-muted">Cloud Sync: <span id="settings-sync-status" class="text-review">Active</span></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+          <div class="settings-card" style="padding:14px;border-radius:var(--r-sm)"><div class="stat-val" style="font-size:20px" id="s-daily-goal">—%</div><div class="stat-label">Daily Goal</div></div>
+          <div class="settings-card" style="padding:14px;border-radius:var(--r-sm)"><div class="stat-val text-review" style="font-size:20px" id="s-streak">—🔥</div><div class="stat-label">Streak</div></div>
+        </div>
+      </div>
+
+      <!-- Study Limits -->
+      <div class="input-label" style="margin-bottom:10px">STUDY LIMITS</div>
+      <div class="settings-card" style="margin-bottom:20px">
+        <div style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>New Cards / Day</span><span class="text-new fw-700" id="s-new-val">20</span></div>
+          <input type="range" id="s-new-day" min="0" max="100" value="20" style="width:100%;accent-color:var(--c-new)">
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Max Reviews / Day</span><span class="text-review fw-700" id="s-rev-val">200</span></div>
+          <input type="range" id="s-rev-day" min="0" max="1000" step="10" value="200" style="width:100%;accent-color:var(--c-review)">
+        </div>
+      </div>
+
+      <!-- Algorithm -->
+      <div class="input-label" style="margin-bottom:10px">SPACED REPETITION ALGORITHM</div>
+      <div class="settings-card" style="margin-bottom:20px">
+        <div class="algo-chips">
+          <button class="algo-chip on" data-alg="fsrs">
+            FSRS
+            <div class="algo-chip-desc">Нейросетевая модель памяти</div>
+          </button>
+          <button class="algo-chip" data-alg="sm2">
+            SM-2
+            <div class="algo-chip-desc">Классический алгоритм</div>
+          </button>
+        </div>
+        <div id="s-alg-desc" class="text-sm text-muted" style="margin-top:12px;line-height:1.5"></div>
+      </div>
+
+      <!-- AI Provider -->
+      <div class="input-label" style="margin-bottom:10px">AI PROVIDER</div>
+      <div class="settings-card" style="margin-bottom:20px;display:flex;flex-direction:column;gap:12px">
+        <div class="field-group" style="margin:0">
+          <select class="input" id="s-provider">
+            <option value="gemini">Google Gemini</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="ollama">Ollama (локально)</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin:0" id="s-gemini-group">
+          <input class="input" id="s-gemini-key" type="password" placeholder="Gemini API Key" autocomplete="off">
+        </div>
+        <div class="field-group" style="margin:0" id="s-or-group" hidden>
+          <input class="input" id="s-or-key" type="password" placeholder="OpenRouter API Key" autocomplete="off">
+          <input class="input" id="s-or-model" type="text" placeholder="Модель (напр. meta-llama/...)" style="margin-top:8px">
+        </div>
+        <div class="field-group" style="margin:0" id="s-ollama-group" hidden>
+          <input class="input" id="s-ollama-url" type="url" placeholder="http://localhost:11434" autocomplete="off">
+          <input class="input" id="s-ollama-model" type="text" placeholder="Модель (напр. llama3.1)" style="margin-top:8px">
+        </div>
+      </div>
+
+      <!-- Interface -->
+      <div class="input-label" style="margin-bottom:10px">INTERFACE</div>
+      <div class="settings-card" style="margin-bottom:20px">
+        <div class="settings-row">
+          <span class="settings-row-label">OLED Pure Black</span>
+          <label class="switch"><input type="checkbox" id="s-oled"><span class="switch-track"></span><span class="switch-thumb"></span></label>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-label">Уменьшить блюр</span>
+          <label class="switch"><input type="checkbox" id="s-reduce-blur"><span class="switch-track"></span><span class="switch-thumb"></span></label>
+        </div>
+        <div class="settings-row" style="border:none">
+          <span class="settings-row-label">Accent Color</span>
+          <div style="display:flex;gap:8px">
+            <button class="chip" data-accent="#00dbe9" style="width:28px;height:28px;padding:0;background:#00dbe9;border-color:transparent;border-radius:50%"></button>
+            <button class="chip" data-accent="#2ff801" style="width:28px;height:28px;padding:0;background:#2ff801;border-color:transparent;border-radius:50%"></button>
+            <button class="chip" data-accent="#ff4de4" style="width:28px;height:28px;padding:0;background:#ff4de4;border-color:transparent;border-radius:50%"></button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="s-save" style="margin-bottom:12px">Сохранить настройки</button>
+      <button class="btn btn-glass btn-full" id="s-logout" style="margin-bottom:40px">Выйти из аккаунта</button>
+
+      <div class="text-sm text-muted" style="text-align:center;margin-bottom:32px" id="app-version">Anki X 0.6.0</div>
+    </div>
+  </div>
+
+  <!-- ── STUDY SESSION (Question) ── -->
+  <div id="screen-study" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" id="btn-study-close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+      </button>
+      <div style="text-align:center">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--on-surface-2)" id="study-deck-name">Колода</div>
+        <div style="font-size:13px;font-weight:600" id="study-progress">0/0</div>
+      </div>
+      <button class="icon-btn" id="btn-study-more">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <div class="progress-wrap" style="margin:0 var(--pad);border-radius:0"><div class="progress-bar" id="study-progress-bar" style="width:0%;border-radius:0"></div></div>
+
+    <div class="scroll-area" style="padding-bottom:0">
+      <div id="study-card-area"></div>
+    </div>
+
+    <div id="study-show-answer-wrap" style="padding:16px var(--pad)">
+      <button class="btn btn-primary btn-full" id="btn-show-answer" style="padding:18px">
+        Show Answer
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M12 5v14M5 12l7 7 7-7" stroke-linecap="round"/></svg>
+      </button>
+      <p class="text-sm text-muted" style="text-align:center;margin-top:8px">Tap anywhere to reveal</p>
+    </div>
+
+    <div id="study-rate-wrap" class="rate-row" style="display:none"></div>
+  </div>
+
+  <!-- ── SESSION SUMMARY ── -->
+  <div id="screen-summary" class="screen">
+    <div class="scroll-area flex-center" style="flex-direction:column">
+      <div class="summary-circle" id="summary-icon">✓</div>
+      <div class="summary-title" id="summary-title">Great Job!</div>
+      <div class="summary-sub" id="summary-sub">Нейронные связи укрепляются.</div>
+      <div class="summary-grid">
+        <div class="summary-stat card"><div class="summary-stat-val" id="sum-count">0</div><div class="summary-stat-label">Cards Reviewed</div></div>
+        <div class="summary-stat card"><div class="summary-stat-val" id="sum-time">0:00</div><div class="summary-stat-label">Time Spent</div></div>
+        <div class="summary-stat card"><div class="summary-stat-val text-review" id="sum-accuracy">—%</div><div class="summary-stat-label">Accuracy</div></div>
+        <div class="summary-stat card"><div class="summary-stat-val" id="sum-goal">—/—</div><div class="summary-stat-label">Daily Goal</div></div>
+      </div>
+      <div style="padding:0 var(--pad) 40px;width:100%;display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-primary btn-full" id="btn-summary-home" style="padding:18px">
+          Back to Dashboard
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="btn btn-glass btn-full" id="btn-summary-again">Review Again ↺</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BOTTOM NAV ── -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-screen="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Home
+    </button>
+    <button class="nav-item" data-screen="browser">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Browser
+    </button>
+    <button class="nav-fab" id="btn-add-card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+    </button>
+    <button class="nav-item" data-screen="ai">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      AI Lab
+    </button>
+    <button class="nav-item" data-screen="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round"/></svg>
+      Analytics
+    </button>
+  </nav>
+
+  <!-- ── CARD EDITOR OVERLAY ── -->
+  <div id="editor-overlay" class="editor-overlay">
+    <div class="editor-modal">
+      <div class="editor-head">
+        <div class="editor-title" id="editor-title">Новая карточка</div>
+        <button class="icon-btn" id="btn-editor-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="field-group">
+        <div class="input-label">Колода</div>
+        <select class="input" id="editor-deck"></select>
+      </div>
+
+      <div class="field-group">
+        <div class="input-label">Тип карточки</div>
+        <div class="type-chips" id="editor-type-chips">
+          <button class="type-chip on" data-type="basic">
+            Обычная
+            <div class="type-chip-sub">Вопрос / Ответ</div>
+          </button>
+          <button class="type-chip" data-type="cloze">
+            С пропусками
+            <div class="type-chip-sub">{{c1::слово}}</div>
+          </button>
+          <button class="type-chip" data-type="image_occlusion">
+            Occlusion
+            <div class="type-chip-sub">Маски на фото</div>
+          </button>
+        </div>
+        <div id="editor-type-desc" class="text-sm text-muted" style="margin-top:6px"></div>
+      </div>
+
+      <div class="field-group">
+        <div class="input-label" id="editor-front-label">Вопрос</div>
+        <textarea class="input" id="editor-front" rows="3" placeholder="О чём спросить себя…"></textarea>
+      </div>
+
+      <button class="btn btn-glass btn-full" id="btn-ai-autofill" style="margin-bottom:16px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        AI Auto-Fill
+      </button>
+
+      <div class="field-group" id="editor-back-group">
+        <div class="input-label" id="editor-back-label">Ответ</div>
+        <textarea class="input" id="editor-back" rows="4" placeholder="Ответ / инсайт…"></textarea>
+        <div id="editor-cloze-hint" class="text-sm text-muted" style="margin-top:6px" hidden>Выдели текст в поле ответа для создания пропуска:</div>
+        <button class="btn btn-ghost btn-sm" id="btn-cloze-wrap" hidden style="margin-top:8px">Обернуть в {{c1::…}}</button>
+      </div>
+
+      <div class="field-group">
+        <div class="input-label">Медиа</div>
+        <div id="editor-media-hint" class="text-sm text-muted">Сначала сохрани карточку, затем прикрепляй медиа.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+          <button class="btn btn-glass" id="btn-photo" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            Фото
+          </button>
+          <button class="btn btn-glass" id="btn-audio" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" stroke-linecap="round"/></svg>
+            <span id="btn-audio-label">Аудио</span>
+          </button>
+        </div>
+        <button class="btn btn-glass btn-full" id="btn-occ-edit" hidden style="margin-top:8px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          Разметить маски
+        </button>
+        <input type="file" id="photo-input" accept="image/*" hidden>
+        <div id="editor-media-list" class="media-list" style="margin-top:10px"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px">
+        <button class="btn btn-primary btn-full" id="btn-editor-save">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Сохранить
+        </button>
+        <button class="btn btn-glass" id="btn-editor-save-next" style="font-size:13px">+ Ещё</button>
+      </div>
+      <button class="btn btn-glass btn-full" id="btn-editor-delete" hidden style="margin-top:8px;color:var(--c-learn)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke-linecap="round"/></svg>
+        Удалить карточку
+      </button>
+    </div>
+  </div>
+
+  <!-- ── ACTION BAR (bulk browser) ── -->
+  <div id="browser-action-bar" class="action-bar" hidden>
+    <span class="count" id="browser-sel-count">0</span>
+    <button class="btn btn-glass btn-sm" id="bulk-tag">Tag</button>
+    <button class="btn btn-glass btn-sm" id="bulk-move">Move</button>
+    <button class="btn btn-glass btn-sm" id="bulk-suspend">Suspend</button>
+    <button class="btn btn-glass btn-sm" id="bulk-reset">Reset</button>
+    <button class="btn btn-glass btn-sm" id="bulk-export">Export</button>
+    <button class="btn btn-glass btn-sm" id="bulk-delete" style="color:var(--c-learn)">Delete</button>
+  </div>
+
+</div><!-- #app -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
