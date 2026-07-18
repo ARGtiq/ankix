@@ -92,7 +92,10 @@ function showAuth() {
   $('#a-email').value = '';
 }
 
+let _entered = false;
 function enterApp(session) {
+  if (_entered) return;
+  _entered = true;
   $('#screen-auth').style.display = 'none';
   $('#app').style.display = 'block';
   $('#app-version').textContent = `Anki X ${APP_VER}`;
@@ -138,23 +141,31 @@ $('#btn-theme-toggle').addEventListener('click', () => {
   cfg.theme = cfg.theme === 'dark' ? 'light' : 'dark';
   saveCfg();
 });
+$('#btn-notif').addEventListener('click', () => {
+  toast('Уведомления пока в разработке');
+});
 
 /* ══════════════════════════════════════════
    HOME SCREEN
 ══════════════════════════════════════════ */
 let _decks = [], _deckCounts = {};
+let _homeRenderToken = 0;
 
 async function renderHome() {
+  const token = ++_homeRenderToken;
   const list = $('#home-deck-list');
   list.innerHTML = '<div class="empty"><div class="spinner" style="margin:0 auto"></div></div>';
   try {
-    _decks = await D.listDecks();
-    const countsArr = await Promise.all(_decks.map(d => D.deckCounts(d.id).catch(() => ({ new: 0, learning: 0, review: 0 }))));
+    const decks = await D.listDecks();
+    const countsArr = await Promise.all(decks.map(d => D.deckCounts(d.id).catch(() => ({ new: 0, learning: 0, review: 0 }))));
+    if (token !== _homeRenderToken) return; // устарело — победил более новый вызов
+    _decks = decks;
     _deckCounts = Object.fromEntries(_decks.map((d, i) => [d.id, countsArr[i]]));
     renderDeckTree(list, null, 0);
     renderCriticalBanner();
     renderVelocity();
   } catch (e) {
+    if (token !== _homeRenderToken) return;
     list.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">Ошибка загрузки</div><div class="empty-sub">${esc(e.message)}</div></div>`;
   }
 }
@@ -197,7 +208,7 @@ function renderCriticalBanner() {
 
 $('#btn-critical-session').addEventListener('click', async () => {
   // Запускаем сессию по всем просроченным
-  const worstDeck = _decks.find(d => (_deckCounts[d.id]?.review || 0) > 0) || _decks[0];
+  const worstDeck = _decks.find(d => ((_deckCounts[d.id]?.review || 0) + (_deckCounts[d.id]?.learning || 0)) > 0) || _decks[0];
   if (worstDeck) startStudySession(worstDeck.id);
 });
 
@@ -876,17 +887,6 @@ $('#s-logout').addEventListener('click', async () => {
   saveCfg();
   location.reload();
 });
-
-/* ── THEME TOGGLE ── */
-$('#btn-theme-toggle').addEventListener('click', () => {
-  cfg.theme = cfg.theme === 'dark' ? 'light' : 'dark';
-  saveCfg();
-});
-
-/* ── SW REGISTER ── */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-}
 
 /* ── START ── */
 initApp().then(listenAuthChange).catch(e => console.error('Init error:', e));
