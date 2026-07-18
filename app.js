@@ -4,7 +4,7 @@
    ============================================================ */
 import * as D from './data.js';
 
-const APP_VER = '0.6.0';
+const APP_VER = '0.6.1';
 
 /* ── УТИЛИТЫ ── */
 const $ = s => document.querySelector(s);
@@ -20,6 +20,11 @@ function toast(msg, isErr = false) {
   el.textContent = msg; el.className = 'show' + (isErr ? ' err' : '');
   clearTimeout(_toastTimer);
   _toastTimer = setTimeout(() => el.className = '', 2800);
+}
+function hideToast() {
+  clearTimeout(_toastTimer);
+  const el = $('#toast');
+  if (el) el.className = '';
 }
 
 /* ── НАСТРОЙКИ ── */
@@ -56,6 +61,7 @@ function applyBlur() {
 /* ── РОУТИНГ ── */
 let currentScreen = 'home';
 function showScreen(name) {
+  hideToast();
   $$('.screen').forEach(s => s.classList.remove('active'));
   const s = $(`#screen-${name}`); if (s) s.classList.add('active');
   $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
@@ -70,6 +76,7 @@ function showScreen(name) {
 /* ── AUTH ── */
 async function initApp() {
   loadCfg();
+  const vTag = $('#app-version-tag'); if (vTag) vTag.textContent = `Anki X ${APP_VER}`;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
   // Пытаемся восстановить сессию из URL hash (magic link) или localStorage
@@ -161,6 +168,7 @@ async function renderHome() {
     if (token !== _homeRenderToken) return; // устарело — победил более новый вызов
     _decks = decks;
     _deckCounts = Object.fromEntries(_decks.map((d, i) => [d.id, countsArr[i]]));
+    list.innerHTML = ''; // очищаем спиннер перед вставкой карточек колод
     renderDeckTree(list, null, 0);
     renderCriticalBanner();
     renderVelocity();
@@ -795,9 +803,9 @@ async function renderAnalytics() {
     // Maturity bars
     const total = Math.max(1, s.totalCards);
     const bars = [
-      { label: 'New', val: s.maturity.new, cls: 'new' },
-      { label: 'Learning', val: s.maturity.learning + s.maturity.relearning, cls: 'learn' },
-      { label: 'Review (Mature)', val: s.maturity.review, cls: 'review' },
+      { label: 'Новые', val: s.maturity.new, cls: 'new' },
+      { label: 'В изучении', val: s.maturity.learning + s.maturity.relearning, cls: 'learn' },
+      { label: 'Закреплено (давно повторяются)', val: s.maturity.review, cls: 'review' },
     ];
     $('#an-maturity').innerHTML = bars.map(b => `<div class="mem-bar-wrap">
       <div class="mem-bar-head"><span>${b.label}</span><span class="mem-bar-val">${Math.round(b.val / total * 100)}%</span></div>

@@ -103,7 +103,7 @@
     <!-- Weekly velocity -->
     <div style="padding:24px var(--pad) 0">
       <div class="section-head" style="margin-bottom:12px">
-        <div style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--on-surface-2)">WEEKLY VELOCITY</div>
+        <div style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--on-surface-2)">СКОРОСТЬ ЗА НЕДЕЛЮ</div>
         <div id="velocity-delta" class="text-review fw-700" style="font-size:14px"></div>
       </div>
       <div id="velocity-bars" style="display:flex;gap:6px;align-items:flex-end;height:60px"></div>
@@ -147,12 +147,12 @@
     <div class="topbar">
       <div>
         <div class="topbar-logo">Anki<span>&nbsp;X</span></div>
-        <div class="text-sm text-muted">AI Generation Lab</div>
+        <div class="text-sm text-muted">Генерация карточек ИИ</div>
       </div>
     </div>
     <div class="scroll-area">
       <div style="padding:16px var(--pad) 0">
-        <div class="input-label" style="margin-bottom:12px">DATA SOURCE</div>
+        <div class="input-label" style="margin-bottom:12px">ИСТОЧНИК ДАННЫХ</div>
         <div class="source-grid" id="source-grid">
           <button class="source-btn on" data-src="text">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
@@ -172,7 +172,7 @@
           </button>
         </div>
         <div class="field-group">
-          <div class="input-label">TARGET OBJECTIVE</div>
+          <div class="input-label">ЦЕЛЬ / ТЕМА</div>
           <textarea class="input" id="ai-prompt" rows="3" placeholder="Опиши тему или вставь текст/ссылку…"></textarea>
           <input id="ai-pdf-input" type="file" accept=".pdf" hidden>
         </div>
@@ -182,14 +182,14 @@
         </div>
         <button class="btn btn-primary btn-full" id="btn-generate" style="margin-bottom:24px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Generate Cards
+          Сгенерировать карточки
         </button>
       </div>
 
       <!-- Preview Matrix -->
       <div id="ai-preview-section" hidden>
         <div class="section-head">
-          <div class="section-title">Preview Matrix</div>
+          <div class="section-title">Предпросмотр карточек</div>
           <div id="ai-preview-status" class="text-sm text-muted"></div>
         </div>
         <div id="ai-preview-card" class="preview-card">
@@ -212,24 +212,24 @@
     <div class="topbar">
       <div>
         <div class="topbar-logo">Anki<span>&nbsp;X</span></div>
-        <div class="text-sm text-muted">Cognitive Performance Metrics</div>
+        <div class="text-sm text-muted">Показатели эффективности запоминания</div>
       </div>
     </div>
     <div class="scroll-area">
       <div class="stats-grid" style="margin-top:16px">
-        <div class="stat-card new"><div class="stat-val" id="an-total">—</div><div class="stat-label">Total Cards</div></div>
-        <div class="stat-card review"><div class="stat-val" id="an-retention">—%</div><div class="stat-label">Retention</div></div>
-        <div class="stat-card streak"><div class="stat-val" id="an-streak">— 🔥</div><div class="stat-label">Current Streak</div></div>
-        <div class="stat-card"><div class="stat-val" id="an-reviews">—</div><div class="stat-label">Reviews (90d)</div></div>
+        <div class="stat-card new"><div class="stat-val" id="an-total">—</div><div class="stat-label">Всего карточек</div></div>
+        <div class="stat-card review"><div class="stat-val" id="an-retention">—%</div><div class="stat-label">Удержание</div></div>
+        <div class="stat-card streak"><div class="stat-val" id="an-streak">— 🔥</div><div class="stat-label">Текущая серия</div></div>
+        <div class="stat-card"><div class="stat-val" id="an-reviews">—</div><div class="stat-label">Повторений (90д)</div></div>
       </div>
 
       <div style="padding:0 var(--pad)">
-        <div class="section-head"><div class="section-title">Memory Consolidation</div></div>
+        <div class="section-head"><div class="section-title">Закрепление в памяти</div></div>
         <div class="settings-card memory-bars" id="an-maturity"></div>
       </div>
 
       <div style="padding:16px var(--pad) 0">
-        <div class="section-head"><div class="section-title">Activity Heatmap</div><div class="text-sm text-muted">Last 12 weeks</div></div>
+        <div class="section-head"><div class="section-title">Карта активности</div><div class="text-sm text-muted">Последние 12 недель</div></div>
         <div class="settings-card">
           <div class="heatmap" id="an-heatmap"></div>
         </div>
@@ -255,30 +255,30 @@
           <div style="width:52px;height:52px;border-radius:50%;background:var(--c-new-dim);border:2px solid var(--c-new);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--c-new)" id="settings-avatar">?</div>
           <div>
             <div style="font-size:18px;font-weight:800" id="settings-email">—</div>
-            <div class="text-sm text-muted">Cloud Sync: <span id="settings-sync-status" class="text-review">Active</span></div>
+            <div class="text-sm text-muted">Cloud Sync: <span id="settings-sync-status" class="text-review">Активна</span></div>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
-          <div class="settings-card" style="padding:14px;border-radius:var(--r-sm)"><div class="stat-val" style="font-size:20px" id="s-daily-goal">—%</div><div class="stat-label">Daily Goal</div></div>
-          <div class="settings-card" style="padding:14px;border-radius:var(--r-sm)"><div class="stat-val text-review" style="font-size:20px" id="s-streak">—🔥</div><div class="stat-label">Streak</div></div>
+          <div class="settings-card" style="padding:14px;border-radius:var(--r-sm)"><div class="stat-val" style="font-size:20px" id="s-daily-goal">—%</div><div class="stat-label">Дневная цель</div></div>
+          <div class="settings-card" style="padding:14px;border-radius:var(--r-sm)"><div class="stat-val text-review" style="font-size:20px" id="s-streak">—🔥</div><div class="stat-label">Серия</div></div>
         </div>
       </div>
 
       <!-- Study Limits -->
-      <div class="input-label" style="margin-bottom:10px">STUDY LIMITS</div>
+      <div class="input-label" style="margin-bottom:10px">ЛИМИТЫ ИЗУЧЕНИЯ</div>
       <div class="settings-card" style="margin-bottom:20px">
         <div style="margin-bottom:16px">
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>New Cards / Day</span><span class="text-new fw-700" id="s-new-val">20</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Новых карточек / день</span><span class="text-new fw-700" id="s-new-val">20</span></div>
           <input type="range" id="s-new-day" min="0" max="100" value="20" style="width:100%;accent-color:var(--c-new)">
         </div>
         <div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Max Reviews / Day</span><span class="text-review fw-700" id="s-rev-val">200</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Макс. повторений / день</span><span class="text-review fw-700" id="s-rev-val">200</span></div>
           <input type="range" id="s-rev-day" min="0" max="1000" step="10" value="200" style="width:100%;accent-color:var(--c-review)">
         </div>
       </div>
 
       <!-- Algorithm -->
-      <div class="input-label" style="margin-bottom:10px">SPACED REPETITION ALGORITHM</div>
+      <div class="input-label" style="margin-bottom:10px">АЛГОРИТМ ПОВТОРЕНИЯ</div>
       <div class="settings-card" style="margin-bottom:20px">
         <div class="algo-chips">
           <button class="algo-chip on" data-alg="fsrs">
@@ -294,7 +294,7 @@
       </div>
 
       <!-- AI Provider -->
-      <div class="input-label" style="margin-bottom:10px">AI PROVIDER</div>
+      <div class="input-label" style="margin-bottom:10px">ПРОВАЙДЕР ИИ</div>
       <div class="settings-card" style="margin-bottom:20px;display:flex;flex-direction:column;gap:12px">
         <div class="field-group" style="margin:0">
           <select class="input" id="s-provider">
@@ -317,10 +317,10 @@
       </div>
 
       <!-- Interface -->
-      <div class="input-label" style="margin-bottom:10px">INTERFACE</div>
+      <div class="input-label" style="margin-bottom:10px">ИНТЕРФЕЙС</div>
       <div class="settings-card" style="margin-bottom:20px">
         <div class="settings-row">
-          <span class="settings-row-label">OLED Pure Black</span>
+          <span class="settings-row-label">Чистый чёрный (OLED)</span>
           <label class="switch"><input type="checkbox" id="s-oled"><span class="switch-track"></span><span class="switch-thumb"></span></label>
         </div>
         <div class="settings-row">
@@ -328,7 +328,7 @@
           <label class="switch"><input type="checkbox" id="s-reduce-blur"><span class="switch-track"></span><span class="switch-thumb"></span></label>
         </div>
         <div class="settings-row" style="border:none">
-          <span class="settings-row-label">Accent Color</span>
+          <span class="settings-row-label">Акцентный цвет</span>
           <div style="display:flex;gap:8px">
             <button class="chip" data-accent="#00dbe9" style="width:28px;height:28px;padding:0;background:#00dbe9;border-color:transparent;border-radius:50%"></button>
             <button class="chip" data-accent="#2ff801" style="width:28px;height:28px;padding:0;background:#2ff801;border-color:transparent;border-radius:50%"></button>
@@ -340,7 +340,7 @@
       <button class="btn btn-primary btn-full" id="s-save" style="margin-bottom:12px">Сохранить настройки</button>
       <button class="btn btn-glass btn-full" id="s-logout" style="margin-bottom:40px">Выйти из аккаунта</button>
 
-      <div class="text-sm text-muted" style="text-align:center;margin-bottom:32px" id="app-version">Anki X 0.6.0</div>
+      <div class="text-sm text-muted" style="text-align:center;margin-bottom:32px" id="app-version">Anki X 0.6.1</div>
     </div>
   </div>
 
@@ -369,7 +369,7 @@
         Show Answer
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M12 5v14M5 12l7 7 7-7" stroke-linecap="round"/></svg>
       </button>
-      <p class="text-sm text-muted" style="text-align:center;margin-top:8px">Tap anywhere to reveal</p>
+      <p class="text-sm text-muted" style="text-align:center;margin-top:8px">Нажми в любом месте, чтобы открыть ответ</p>
     </div>
 
     <div id="study-rate-wrap" class="rate-row" style="display:none"></div>
@@ -379,20 +379,20 @@
   <div id="screen-summary" class="screen">
     <div class="scroll-area flex-center" style="flex-direction:column">
       <div class="summary-circle" id="summary-icon">✓</div>
-      <div class="summary-title" id="summary-title">Great Job!</div>
+      <div class="summary-title" id="summary-title">Отличная работа!</div>
       <div class="summary-sub" id="summary-sub">Нейронные связи укрепляются.</div>
       <div class="summary-grid">
-        <div class="summary-stat card"><div class="summary-stat-val" id="sum-count">0</div><div class="summary-stat-label">Cards Reviewed</div></div>
-        <div class="summary-stat card"><div class="summary-stat-val" id="sum-time">0:00</div><div class="summary-stat-label">Time Spent</div></div>
-        <div class="summary-stat card"><div class="summary-stat-val text-review" id="sum-accuracy">—%</div><div class="summary-stat-label">Accuracy</div></div>
-        <div class="summary-stat card"><div class="summary-stat-val" id="sum-goal">—/—</div><div class="summary-stat-label">Daily Goal</div></div>
+        <div class="summary-stat card"><div class="summary-stat-val" id="sum-count">0</div><div class="summary-stat-label">Карточек повторено</div></div>
+        <div class="summary-stat card"><div class="summary-stat-val" id="sum-time">0:00</div><div class="summary-stat-label">Затрачено времени</div></div>
+        <div class="summary-stat card"><div class="summary-stat-val text-review" id="sum-accuracy">—%</div><div class="summary-stat-label">Точность</div></div>
+        <div class="summary-stat card"><div class="summary-stat-val" id="sum-goal">—/—</div><div class="summary-stat-label">Дневная цель</div></div>
       </div>
       <div style="padding:0 var(--pad) 40px;width:100%;display:flex;flex-direction:column;gap:10px">
         <button class="btn btn-primary btn-full" id="btn-summary-home" style="padding:18px">
-          Back to Dashboard
+          На главную
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button class="btn btn-glass btn-full" id="btn-summary-again">Review Again ↺</button>
+        <button class="btn btn-glass btn-full" id="btn-summary-again">Повторить ещё раз ↺</button>
       </div>
     </div>
   </div>
@@ -509,18 +509,19 @@
   <!-- ── ACTION BAR (bulk browser) ── -->
   <div id="browser-action-bar" class="action-bar" hidden>
     <span class="count" id="browser-sel-count">0</span>
-    <button class="btn btn-glass btn-sm" id="bulk-tag">Tag</button>
-    <button class="btn btn-glass btn-sm" id="bulk-move">Move</button>
-    <button class="btn btn-glass btn-sm" id="bulk-suspend">Suspend</button>
-    <button class="btn btn-glass btn-sm" id="bulk-reset">Reset</button>
-    <button class="btn btn-glass btn-sm" id="bulk-export">Export</button>
-    <button class="btn btn-glass btn-sm" id="bulk-delete" style="color:var(--c-learn)">Delete</button>
+    <button class="btn btn-glass btn-sm" id="bulk-tag">Тег</button>
+    <button class="btn btn-glass btn-sm" id="bulk-move">Переместить</button>
+    <button class="btn btn-glass btn-sm" id="bulk-suspend">Приостановить</button>
+    <button class="btn btn-glass btn-sm" id="bulk-reset">Сбросить</button>
+    <button class="btn btn-glass btn-sm" id="bulk-export">Экспорт</button>
+    <button class="btn btn-glass btn-sm" id="bulk-delete" style="color:var(--c-learn)">Удалить</button>
   </div>
 
 </div><!-- #app -->
 
 <!-- TOAST -->
 <div id="toast"></div>
+<div id="app-version-tag"></div>
 
 <script type="module" src="app.js"></script>
 </body>

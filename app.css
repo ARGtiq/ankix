@@ -553,6 +553,12 @@ select.input { appearance: none; -webkit-appearance: none;
   .bottom-nav { max-width: 600px; left: 50%; transform: translateX(-50%); border-radius: var(--r-btn) var(--r-btn) 0 0; }
 }
 
+#app-version-tag {
+  position: fixed; right: 10px; bottom: calc(var(--nav-h) + 4px); z-index: 15;
+  font-size: 10px; color: var(--on-surface-2); opacity: .45;
+  pointer-events: none; user-select: none;
+}
+
 /* ── TOAST ── */
 #toast {
   position: fixed; bottom: calc(var(--nav-h) + 16px); left: 50%; transform: translateX(-50%) translateY(120%);
