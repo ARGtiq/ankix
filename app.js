@@ -131,6 +131,7 @@ function listenAuthChange() {
 
 /* ── НАВИГАЦИЯ ── */
 $$('.nav-item[data-screen]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.screen)));
+$('#btn-settings')?.addEventListener('click', () => showScreen('settings'));
 
 /* ── ТЕМА ── */
 $('#btn-theme-toggle').addEventListener('click', () => {

@@ -75,7 +75,7 @@ export async function deckCounts(deckId) {
   const now = new Date().toISOString();
   const [n, l, r] = await Promise.all([
     client.from('cards').select('id', { count: 'exact', head: true }).eq('deck_id', deckId).is('deleted_at', null).eq('suspended', false).eq('state', 'new'),
-    client.from('cards').select('id', { count: 'exact', head: true }).eq('deck_id', deckId).is('deleted_at', null).eq('suspended', false).in('state', ['learning', 'relearning']),
+    client.from('cards').select('id', { count: 'exact', head: true }).eq('deck_id', deckId).is('deleted_at', null).eq('suspended', false).in('state', ['learning', 'relearning']).lte('due_at', now),
     client.from('cards').select('id', { count: 'exact', head: true }).eq('deck_id', deckId).is('deleted_at', null).eq('suspended', false).eq('state', 'review').lte('due_at', now),
   ]);
   return { new: n.count || 0, learning: l.count || 0, review: r.count || 0 };

@@ -372,6 +372,7 @@ select.input { appearance: none; -webkit-appearance: none;
   -webkit-backdrop-filter: var(--blur-2);
   box-shadow: 0 4px 24px rgba(0,0,0,.5);
 }
+.action-bar[hidden] { display: none; }
 .action-bar::-webkit-scrollbar { display: none; }
 .action-bar .count { font-size: 13px; font-weight: 700; color: var(--c-new); flex-shrink: 0; }
 
